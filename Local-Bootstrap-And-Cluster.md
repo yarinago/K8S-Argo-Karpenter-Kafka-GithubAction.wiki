@@ -22,7 +22,7 @@
 | Variable | Default | Notes |
 |---|---|---|
 | `CLUSTER_NAME` | `gitops-ha` | |
-| `SERVERS` / `AGENTS` | `1` / `2` | Server count was reduced from 3→1 at some point in this repo's history — single control-plane is fine for local use. |
+| `SERVERS` / `AGENTS` | `1` / `2` | Server count was reduced from 3→1 due to local machine limits — single control-plane is fine for local use. |
 | `RECREATE` | `false` | Set `true` to force-delete and recreate the cluster instead of reusing it. |
 | `GITOPS_REPO_REVISION` | current git branch | This means the root Application tracks **whatever branch you're on** when you run the script — worth knowing if you bootstrap from a feature branch and wonder why child apps aren't picking up `main`'s changes. |
 
