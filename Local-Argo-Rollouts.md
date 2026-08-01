@@ -17,6 +17,6 @@ Installs the Argo Rollouts controller — the thing that makes `Rollout` a real 
 
 Both `splitwise-producer` and `splitwise-loadgen` are `Rollout` resources (not `Deployment`s) using the `blueGreen` strategy with `autoPromotionEnabled: false` — every new version requires a manual promote via the dashboard (or the `kubectl argo rollouts promote` CLI) before it receives live traffic. See [[Local-Splitwise-Runtime-App]] for the full mechanics of how the active/preview services work.
 
-## Gotcha
+## Note
 
 The `kubectl argo rollouts` CLI plugin is **not installed by default** on a machine that just ran `cluster_creation.sh` — it's a separate `kubectl` plugin you install yourself (`kubectl krew install argo-rollouts`, or download the binary directly). The dashboard doesn't require it, but the CLI is more convenient for scripting promotions.
