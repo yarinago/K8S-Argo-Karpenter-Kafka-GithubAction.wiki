@@ -30,7 +30,7 @@ grafana               sync-wave  0   (no CRD dependency — self-contained)
 loki                  sync-wave  1   (unchanged from before the split)
 ```
 
-## Gotchas (this is where the real incident history lives)
+## Notes (this is where the real incident history lives)
 
 These are the actual problems hit while doing this split, kept here because they're non-obvious chart behaviors that will bite again if this pattern is reused elsewhere:
 
