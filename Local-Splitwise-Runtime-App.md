@@ -41,7 +41,3 @@ A `PodMonitor` on `component: runtime` pods (the app repo's own consumer/web pro
 ## `kafka-ui.yaml`
 
 A plain `Deployment` + `Service` (not a Rollout — no blue-green needed for a debugging tool) running [kafbat/kafka-ui](https://github.com/kafbat/kafka-ui), a web UI for browsing topics/consumer groups/messages. Points at `splitwise-kafka-kafka-bootstrap:9092`. Exposed via environment-specific ingress — see [[Local-Splitwise-Environments]].
-
-## Note: two orphaned files in this directory
-
-`producer-deployment.yaml` and `loadgen-deployment.yaml` also exist in `runtime/base/` but are **not referenced** by `kustomization.yaml` — leftovers from before the migration to Argo Rollouts. Harmless (Kustomize/Argo CD never touches them), but worth knowing they're dead weight if you're looking for "the" producer manifest and find two.
