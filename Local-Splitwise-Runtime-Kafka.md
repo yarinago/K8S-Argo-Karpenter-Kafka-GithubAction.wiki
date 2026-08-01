@@ -34,7 +34,7 @@ Also configures `kafkaExporter` (topic/group regex `.*`, `showAllOffsets: true`)
 
 A `PodMonitor` selecting pods labeled `strimzi.io/cluster: splitwise-kafka, strimzi.io/component-type: kafka-exporter` — Strimzi's own labels on the exporter pod it manages, not a label this repo set manually.
 
-## Issues I faced: replication factor cannot be changed in-place on a live topic
+## Note: replication factor cannot be changed in-place on a live topic
 
 This was tried and hit a real production-shaped failure. Shrinking `KafkaNodePool.spec.replicas` from 3→1 and the cluster's replication config to match does **not** shrink an *already-existing* topic's replication factor — Kafka's `KafkaTopic` reconciliation reports `"Replication factor change not supported"` and refuses. Worse: if we delete/recreate the topic to force a fresh RF, Kafka's partition-assignment algorithm doesn't necessarily consolidate replicas onto the remaining broker(s) — it can spread even RF=1 partitions across whichever brokers still exist, and if Strimzi removes a broker mid-reassignment, a partition can end up with **no leader at all** (a real, active outage on that partition, not just a metrics gap).
 
