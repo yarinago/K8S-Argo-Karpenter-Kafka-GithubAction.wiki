@@ -38,6 +38,6 @@ Each generated element defines:
 
 `syncOptions: [CreateNamespace=true, ServerSideApply=true]` — server-side apply matters here specifically because two sources are merging fields onto some of the same resources.
 
-## Gotcha
+## Note
 
 Both generated Applications (`splitwise-household-expenses`, `splitwise-household-expenses-dev`) have a known, currently-unresolved `RepeatedResourceWarning`: `KafkaTopic/splitwise-expenses-v1` (or `splitwise-dev/...`) appears twice among the Application's resources. Doesn't currently break anything (Argo just applies whichever source's version it processes; last-applied wins), but it means these two Applications sit permanently `OutOfSync` even when actually healthy — don't mistake that for an active problem without checking further.
