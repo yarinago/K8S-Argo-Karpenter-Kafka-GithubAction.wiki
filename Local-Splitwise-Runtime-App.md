@@ -36,7 +36,14 @@ Same blue-green pattern as the producer, but **`replicas: 0`** by default — th
 
 ## `runtime-podmonitor.yaml`
 
-A `PodMonitor` on `component: runtime` pods (the app repo's own consumer/web process, not something defined in this repo) with **two** scrape endpoints — `http` and `con-metrics` — since that process apparently exposes metrics on two separate ports.
+A `PodMonitor` on `component: runtime` pods with **two** scrape endpoints — `http` and `con-metrics`. This pod isn't defined in this repo at all: it comes from the `splitwise-household-expenses` app repo's own `k8s/base/deployment.yaml` (dev tracks its `feature/add-logs-to-splitwise-and-kafka` branch — see the ApplicationSet's `sources` in [[Local-Splitwise-Environments]]), and it's a **two-container** pod, not one:
+
+- **`web`** container (port `http`, 8080) — the Flask dashboard, serving `/`, `/tables`, `/api/dashboard`, plus `/metrics`, `/healthz`, `/readyz`. As of the app's `splitwise_http_requests_total` / `splitwise_http_request_duration_seconds` metrics (added to close the last Milestone 4 gap — no HTTP-level SLI data existed before this), this endpoint also exposes request-rate, latency, and status-code data per route.
+- **`consumer`** container (port `con-metrics`, 9090) — a separate process (`APP_MODE=consumer`) that reads `splitwise.expenses.v1` off Kafka and materializes it into a shared SQLite read-model (`SPLITWISE_READ_MODEL_DB`, mounted via a PVC both containers share) so the web container never talks to the Splitwise API or Kafka directly — it just reads the local file.
+
+Both containers also share the pod's `app.kubernetes.io/component: runtime` label, which is what makes this single PodMonitor scrape both ports on the same pod instead of needing two separate PodMonitors.
+
+**Caveat:** the app repo's `main` branch (what *prod* tracks) predates all of this — no `consumer` container, no Kafka wiring, no `/metrics` endpoint at all. The SLI panels on the Grafana dashboard (see [[Local-Grafana]]) will show real data for `splitwise-dev` and stay empty for `splitwise` (prod) until that feature work is promoted to `main`.
 
 ## `kafka-ui.yaml`
 
