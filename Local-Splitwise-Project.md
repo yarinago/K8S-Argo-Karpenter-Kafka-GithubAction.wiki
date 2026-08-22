@@ -38,6 +38,23 @@ Each generated element defines:
 
 `syncOptions: [CreateNamespace=true, ServerSideApply=true]` — server-side apply matters here specifically because two sources are merging fields onto some of the same resources.
 
-## Note
+## `revisionHistoryLimit` can't be templated inside `template.spec` — use `templatePatch`
 
-Both generated Applications (`splitwise-household-expenses`, `splitwise-household-expenses-dev`) have a known, currently-unresolved `RepeatedResourceWarning`: `KafkaTopic/splitwise-expenses-v1` (or `splitwise-dev/...`) appears twice among the Application's resources. Doesn't currently break anything (Argo just applies whichever source's version it processes; last-applied wins), but it means these two Applications sit permanently `OutOfSync` even when actually healthy — don't mistake that for an active problem without checking further.
+Both generator elements carry a per-environment `revisionHistoryLimit` (dev: 3, prod: 10 — Application-level sync/rollback history, *not* the Rollout's own `revisionHistoryLimit` for old ReplicaSets, which is set separately per-overlay — see [[Local-Splitwise-Environments]]). Getting this value into the generated `Application` object turned out to have no working solution inside `template.spec` at all:
+
+- **Quoted** (`revisionHistoryLimit: "{{.revisionHistoryLimit}}"`) parses as valid YAML, but the `ApplicationSet` CRD types `template.spec.revisionHistoryLimit` as a real `integer` — so the raw `ApplicationSet` object fails K8s API schema validation on apply (`must be of type integer: "string"`), before Argo's own Go-template rendering ever gets a chance to run.
+- **Unquoted** (`revisionHistoryLimit: {{.revisionHistoryLimit}}`) isn't valid YAML in the first place — a leading `{{` parses as opening a flow mapping.
+
+Both directions are broken for different reasons; there's no quoting choice inside `template.spec` that satisfies both YAML parsing and the CRD's strict typing. The actual fix: move it out of `template.spec` entirely and into **`spec.templatePatch`**, a sibling field the CRD types as a plain `string` — so template placeholders inside it are just string content until the ApplicationSet controller renders and merges it onto the already-built (and already schema-valid) `Application` object:
+
+```yaml
+templatePatch: |
+  spec:
+    revisionHistoryLimit: {{.revisionHistoryLimit}}
+```
+
+**Why this went unnoticed for a while:** the `ApplicationSet` object had already been created successfully from an earlier, working (pre-template) revision of this file. Once the broken `template.spec` version was pushed, `kubectl apply`/Argo's own sync of the `ApplicationSet` resource itself started failing — but the *already-generated* `splitwise-household-expenses`/`-dev` Applications kept reconciling independently off their last-good generated spec, so nothing downstream looked broken. It only surfaced when the k3d cluster was recreated from scratch (2026-08-22, see [[Local-Bootstrap-And-Cluster]]) and there was no prior `ApplicationSet` object to fall back on — `splitwise-household-expenses` never got created at all until this was fixed.
+
+## Note (resolved)
+
+Both generated Applications previously showed a `RepeatedResourceWarning`: `KafkaTopic/splitwise-expenses-v1` appeared twice among the Application's resources, because both this repo's `runtime/base/topic.yaml` *and* the app repo's own `k8s/base/kafka-topic.yaml` defined it (with different specs — replicas 3 vs 2). Fixed by deleting the app repo's copy; the GitOps repo's runtime overlay is the documented owner of the Kafka topic. See [[Local-Splitwise-Runtime-App]] for the full breakdown of what actually lives in that app-repo pod.
