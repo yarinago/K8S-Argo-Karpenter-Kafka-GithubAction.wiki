@@ -8,6 +8,15 @@ A local, disposable Kubernetes platform built with [k3d](https://k3d.io/) (k3s-i
 
 Nothing in this environment is applied by hand except the very first bootstrap step. After that, all changes flow through Git — you edit a YAML file, commit, push, and Argo CD reconciles the cluster to match.
 
+## Prerequisites / system requirements
+
+This is bigger than it looks: 3 k3d nodes, Argo CD, a 3-broker Kafka cluster, the full Prometheus/Alertmanager/Grafana/Loki stack, and the Splitwise workloads, all running at once. These numbers are measured, not estimated — see [[Local-Bootstrap-And-Cluster]]'s Gotchas for the incident that pinned them down:
+
+- **Memory**: the 3 k3d containers alone were observed using **~10.7GB combined** at steady state under light load (Kafka brokers + full monitoring stack + Splitwise dev/prod). Budget for **at least 12GB** allocated to Docker's VM, and **16GB total host RAM as a hard practical minimum** — at 15.64GB total with 12GB given to the VM, the host OS itself was left with so little headroom that raising the VM allocation further risked host-level instability, not just cluster instability. 32GB+ host RAM removes this concern entirely.
+- **CPU**: 4+ cores recommended. Kafka broker startup and Argo CD/Prometheus reconciliation bursts have both been observed pushing 60–130% CPU per node simultaneously across multiple k3d containers.
+- **Disk**: 20GB+ free. The Strimzi Kafka image alone is ~406MB, and k3s's SQLite-backed datastore (`kine`) grows unbounded with cluster age — a 35-day-old cluster in this project reached a 447MB `state.db` with 300,000+ revisions before needing a full recreate (see [[Local-Bootstrap-And-Cluster]]).
+- **On Windows**: Docker Desktop with the **WSL2 backend** is required, and `.wslconfig` needs an explicit memory allocation (`memory=13GB` or similar) — Docker Desktop's default WSL2 allocation is not enough for this stack. Critically, **`cluster_creation.sh` itself must be run from inside a real WSL2 distro** (e.g. `wsl -d Ubuntu -- bash -lc "..."`), never from Git Bash/MSYS — see the dedicated Gotcha on [[Local-Bootstrap-And-Cluster]] for what happens if you don't (it silently corrupts your Windows-side `helm` binary).
+
 ## How to read these pages
 
 Each page documents one logical unit (an Argo CD Application + its Helm values file, or a Kustomize overlay, or a small group of tightly related manifests) rather than one page per YAML file. Pages describe:
