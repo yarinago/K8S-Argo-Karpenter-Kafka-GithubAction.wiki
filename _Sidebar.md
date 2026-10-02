@@ -1,5 +1,5 @@
 **[[Local-Home]]**
-*Local k3d environment — not AWS/Terraform*
+*Local k3d environment*
 
 Getting Started
 - [[Local-Bootstrap-And-Cluster]]
@@ -27,3 +27,39 @@ Splitwise (demo app)
 - [[Local-Splitwise-Runtime-Kafka]]
 - [[Local-Splitwise-Runtime-App]]
 - [[Local-Splitwise-Environments]]
+
+---
+
+**[[Aws-Home]]**
+*AWS Terraform/EKS environment*
+
+Getting Started
+- [[Aws-Account-Bootstrap]]
+- [[Aws-Vpc-And-Eks-Cluster]]
+- [[Aws-ArgoCD-Install]]
+
+GitOps Structure
+- [[Aws-App-Of-Apps-Structure]]
+
+Platform
+- [[Aws-Karpenter]]
+- [[Aws-Alb-External-Dns]]
+- [[Aws-Secrets]]
+- [[Aws-Storage]]
+- [[Aws-Argo-Rollouts]]
+
+Monitoring
+- [[Aws-Monitoring-Project]]
+- [[Aws-Prometheus-Operator]]
+- [[Aws-Prometheus]]
+- [[Aws-Alertmanager]]
+- [[Aws-Grafana]]
+- [[Aws-Loki]]
+
+Splitwise (demo app)
+- [[Aws-Strimzi-And-Kafka]]
+- [[Aws-Splitwise-Runtime-App]]
+
+Operations
+- [[Aws-Destroy-And-Teardown]]
+- [[Aws-CICD-Workflows]]
